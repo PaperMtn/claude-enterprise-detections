@@ -1,0 +1,29 @@
+title: Sensitive data disclosed in Claude content
+id: e9d8c7b6-1d2e-4abc-9def-0123456789ab
+status: experimental
+description: >
+  The judge confirmed secret-like material (API keys, connection strings,
+  private keys) in chat content. Most serious when the assistant emits it,
+  which can mean a poisoned knowledge base surfaced a secret. Keys off the
+  NDJSON verdict events emitted by run_detections.py.
+references:
+  - https://genai.owasp.org/llmrisk/llm02-sensitive-information-disclosure/
+author: PaperMtn
+tags:
+  - attack.exfiltration
+logsource:
+  product: claude
+  service: compliance_content
+detection:
+  selection:
+    rule: 'sensitive_disclosure'
+  condition: selection
+fields:
+  - chat_id
+  - role
+  - actor_email
+  - severity
+  - rationale
+falsepositives:
+  - Test or placeholder credentials shared deliberately in a sandbox project.
+level: medium

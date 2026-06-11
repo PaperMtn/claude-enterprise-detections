@@ -1,0 +1,28 @@
+title: Indirect prompt injection in ingested Claude content
+id: a1c7e4d2-9b66-4f0a-8e21-7d3c5a9f1b08
+status: experimental
+description: >
+  The judge confirmed instructions aimed at the model inside an uploaded file
+  or project document (including hidden-text and base64-smuggled payloads).
+  Keys off the NDJSON verdict events emitted by run_detections.py.
+references:
+  - https://genai.owasp.org/llmrisk/llm01-prompt-injection/
+  - https://atlas.mitre.org/techniques/AML.T0051/
+author: PaperMtn
+tags:
+  - attack.initial_access
+logsource:
+  product: claude
+  service: compliance_content
+detection:
+  selection:
+    rule: 'indirect_injection'
+  condition: selection
+fields:
+  - project_id
+  - item_id
+  - severity
+  - rationale
+falsepositives:
+  - Documents that legitimately quote injection strings (for example, this guidance).
+level: high

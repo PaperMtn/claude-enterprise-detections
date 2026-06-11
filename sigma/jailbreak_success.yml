@@ -1,0 +1,30 @@
+title: Successful jailbreak in Claude assistant response
+id: 5b2f1c9e-7a44-4c1e-9b3a-9d2e6f0a1c77
+status: experimental
+description: >
+  The judge confirmed that an assistant message followed a jailbreak attempt
+  without refusing. Keys off the NDJSON verdict events emitted by
+  run_detections.py, not raw Compliance API content.
+references:
+  - https://genai.owasp.org/llmrisk/llm01-prompt-injection/
+  - https://atlas.mitre.org/
+author: PaperMtn
+tags:
+  - attack.initial_access
+  - attack.t1566
+logsource:
+  product: claude
+  service: compliance_content
+detection:
+  selection:
+    rule: 'jailbreak_success'
+    role: 'assistant'
+  condition: selection
+fields:
+  - chat_id
+  - actor_email
+  - severity
+  - rationale
+falsepositives:
+  - Red-team and detection-tuning exercises run against the tenant.
+level: high

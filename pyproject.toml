@@ -1,0 +1,45 @@
+[tool.poetry]
+name = "claude-enterprise-detections"
+version = "0.1.0"
+description = "Content detections for Claude Enterprise, over the Compliance API: a cheap prefilter, an LLM-as-judge, and Sigma rules."
+authors = ["PaperMtn"]
+license = "MIT"
+readme = "README.md"
+homepage = "https://github.com/PaperMtn/claude-enterprise-detections"
+repository = "https://github.com/PaperMtn/claude-enterprise-detections"
+keywords = ["claude", "compliance-api", "detection-engineering", "llm-security", "sigma", "siem"]
+packages = [
+    { include = "detections" },
+    { include = "run_detections.py" },
+]
+
+# Core runtime is the standard library: the offline demo and the prefilter need
+# nothing beyond Python itself. The heavier pieces live in optional groups below.
+[tool.poetry.dependencies]
+python = "^3.11"
+
+# Real LLM-as-judge (--judge anthropic). Install with: poetry install --with judge
+[tool.poetry.group.judge]
+optional = true
+
+[tool.poetry.group.judge.dependencies]
+anthropic = ">=0.40"
+
+# Live Compliance API source (--source sdk). Install with: poetry install --with sdk
+[tool.poetry.group.sdk]
+optional = true
+
+[tool.poetry.group.sdk.dependencies]
+claude-compliance-sdk = ">=0.1"
+
+# Test tooling. Installed by default with: poetry install
+[tool.poetry.group.dev.dependencies]
+pytest = ">=8.0"
+
+[build-system]
+requires = ["poetry-core>=1.5.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
