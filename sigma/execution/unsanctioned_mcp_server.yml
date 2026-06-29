@@ -1,0 +1,37 @@
+title: Claude connected to an unsanctioned MCP server
+id: 2c5b9e74-1a83-4f0d-9c61-7e2a4b8d6f10
+status: experimental
+description: >
+  A connection to an MCP server that is not on the organisation's allow-list.
+  Catches shadow servers, typosquats, and repo-configured tool expansion
+  (server_scope = project). Maintain the allow-list as the filter below.
+references:
+  - https://owasp.org/www-project-mcp-top-10/
+  - https://code.claude.com/docs/en/monitoring-usage
+author: PaperMtn
+tags:
+  - attack.persistence
+  - attack.command_and_control
+  - claude.type.simple
+  - claude.source.claude_code
+  - claude.source.cowork
+logsource:
+  product: claude
+  service: claude_execution
+detection:
+  selection:
+    event: 'mcp_server_connection'
+  sanctioned:
+    mcp_server:
+      - 'ravens'
+      - 'ledgers'
+      - 'maester-archive'
+  condition: selection and not sanctioned
+fields:
+  - actor
+  - mcp_server
+  - server_scope
+  - session_id
+falsepositives:
+  - A genuinely new server added through change control; add it to the sanctioned list.
+level: high

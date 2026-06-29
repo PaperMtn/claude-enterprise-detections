@@ -79,6 +79,25 @@ def iter_fixture_uploads(fixtures: Path = FIXTURES):
         )
 
 
+def iter_fixture_otel(fixtures: Path = FIXTURES) -> list[dict]:
+    """Raw execution-layer telemetry: Cowork/Code events and Office spans, the
+    three shapes detections.otel normalises into one."""
+    return json.loads((fixtures / "otel_events.json").read_text())
+
+
+def run_execution(raw_events, out=sys.stdout) -> int:
+    """Run the execution-layer detectors (single-event + correlation) and
+    write NDJSON verdicts. The live source here is your SIEM, not this script,
+    so this path is the offline fixture demo."""
+    from detections.execution import Config, detect
+
+    alerts = 0
+    for event in detect(raw_events, Config()):
+        out.write(json.dumps(event) + "\n")
+        alerts += 1
+    return alerts
+
+
 def iter_sdk_chats(client, user_ids, since, until):
     """Mirror the walk from the post: list chats, then page each chat's
     messages. Yields the same dict shape the fixtures use."""
@@ -170,7 +189,9 @@ def run(chats, uploads, judge, out=sys.stdout) -> int:
 
 
 def main(argv=None) -> int:
-    p = argparse.ArgumentParser(description="Compliance API content detection funnel")
+    p = argparse.ArgumentParser(description="Claude Enterprise detection funnel")
+    p.add_argument("--layer", choices=["content", "execution"], default="content",
+                   help="content = Compliance API (Part 2); execution = OTel execution layer (Part 4)")
     p.add_argument("--source", choices=["fixtures", "sdk"], default="fixtures")
     p.add_argument("--judge", choices=["mock", "anthropic"], default="mock")
     p.add_argument("--fixtures", default=str(FIXTURES))
@@ -178,6 +199,12 @@ def main(argv=None) -> int:
     p.add_argument("--since", default=None, help="RFC 3339 or bare date (inclusive)")
     p.add_argument("--until", default=None, help="RFC 3339 or bare date (exclusive)")
     args = p.parse_args(argv)
+
+    if args.layer == "execution":
+        # The live source is your SIEM; offline we read the fixture stream.
+        alerts = run_execution(iter_fixture_otel(Path(args.fixtures)))
+        print(f"# {alerts} alert(s) emitted", file=sys.stderr)
+        return 0
 
     judge = get_judge(args.judge)
 

@@ -1,0 +1,41 @@
+title: Untrusted read followed by a sensitive action in one Claude prompt
+id: 9a2f7d13-5c80-4b6e-a14f-3e8b6c0d2741
+status: experimental
+description: >
+  Indirect prompt injection rendered as telemetry: an untrusted read (an MCP
+  ingest, a URL fetch, an out-of-workspace file) followed inside one prompt by
+  an egress, a write, or a hop to a different MCP server, with no human turn
+  between. This is a CORRELATION, not a single event, so it keys off the NDJSON
+  verdicts emitted by run_detections.py (--layer execution), the same way the
+  Part 2 correlation rules key off judge verdicts.
+references:
+  - https://invariantlabs.ai/blog/mcp-github-vulnerability
+  - https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/
+author: PaperMtn
+tags:
+  - attack.initial_access
+  - attack.exfiltration
+  - attack.t1567
+  - claude.type.correlation
+  - claude.escalates.judge
+  - claude.source.claude_code
+  - claude.source.cowork
+logsource:
+  product: claude
+  service: execution_verdicts
+detection:
+  selection:
+    rule: 'injection_to_action'
+  condition: selection
+fields:
+  - actor_email
+  - prompt_id
+  - read_via
+  - tool_name
+  - target
+  - cross_server
+  - auto_approved
+  - rationale
+falsepositives:
+  - Agent workflows that legitimately read external content then act; the runner already requires the action to be unprompted, so review the read_via / target before escalating.
+level: high

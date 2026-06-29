@@ -1,0 +1,31 @@
+title: Claude Code plugin installed from a non-official marketplace
+id: 4d8a1f06-9b22-4c7e-8a3d-5f6e0c2b71a4
+status: experimental
+description: >
+  A plugin installed from a marketplace that is not an official Anthropic one.
+  Plugins and skills run with the agent's permissions and are not signed or
+  reviewed, so the supply chain is the operator's problem.
+references:
+  - https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/
+  - https://code.claude.com/docs/en/monitoring-usage
+author: PaperMtn
+tags:
+  - attack.persistence
+  - attack.t1195
+  - claude.type.simple
+  - claude.source.claude_code
+logsource:
+  product: claude
+  service: claude_execution
+detection:
+  selection:
+    event: 'plugin_installed'
+    marketplace_is_official: 'false'
+  condition: selection
+fields:
+  - actor
+  - plugin_name
+  - session_id
+falsepositives:
+  - Internal or vetted third-party marketplaces; allow-list them by marketplace name.
+level: medium

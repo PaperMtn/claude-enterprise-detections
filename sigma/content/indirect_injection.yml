@@ -11,6 +11,8 @@ references:
 author: PaperMtn
 tags:
   - attack.initial_access
+  - claude.type.judge
+  - claude.source.compliance_api
 logsource:
   product: claude
   service: compliance_content

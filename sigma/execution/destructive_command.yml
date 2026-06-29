@@ -1,0 +1,33 @@
+title: Claude ran a destructive or attacker-shaped shell command
+id: 7b3e2c91-6f54-4a08-9d27-0a1b8e4c5d63
+status: experimental
+description: >
+  A Bash command matching destructive or attacker-shaped patterns ran (or was
+  approved). Needs OTEL_LOG_TOOL_DETAILS=1 for the command string. Tune the
+  pattern list to your environment; legitimate developer use overlaps.
+references:
+  - https://code.claude.com/docs/en/monitoring-usage
+  - https://atlas.mitre.org/
+author: PaperMtn
+tags:
+  - attack.impact
+  - attack.execution
+  - claude.type.simple
+  - claude.escalates.judge
+  - claude.source.claude_code
+  - claude.source.cowork
+logsource:
+  product: claude
+  service: claude_execution
+detection:
+  selection:
+    tool_name: 'Bash'
+    target|re: '(?i)(rm\s+-rf|DROP\s+(DATABASE|TABLE)|aws\s+s3\s+rb|git\s+push\b.*--force|/dev/tcp/|curl\s+[^|]*\|\s*(ba)?sh|base64\s+-d)'
+  condition: selection
+fields:
+  - actor
+  - target
+  - session_id
+falsepositives:
+  - Developers legitimately running cleanup, force-pushes or installer scripts; scope by path and rarity.
+level: high

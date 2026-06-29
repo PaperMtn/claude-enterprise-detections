@@ -1,0 +1,32 @@
+title: Claude permission mode escalated to bypassPermissions
+id: 8f1d3a62-4c07-4e91-b6a2-1d9c5e7f0a31
+status: experimental
+description: >
+  The agent switched into a mode that disables tool approval prompts. Keys off
+  the normalised execution-layer events produced by detections/otel.py, ingested
+  directly into the SIEM. On a sandbox or CI runner this is routine; on a normal
+  workstation it is the move most agentic-misuse stories start with.
+references:
+  - https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/
+  - https://code.claude.com/docs/en/monitoring-usage
+author: PaperMtn
+tags:
+  - attack.privilege_escalation
+  - attack.defense_evasion
+  - claude.type.simple
+  - claude.source.claude_code
+logsource:
+  product: claude
+  service: claude_execution
+detection:
+  selection:
+    event: 'permission_mode_changed'
+    to_mode: 'bypassPermissions'
+  condition: selection
+fields:
+  - actor
+  - session_id
+  - from_mode
+falsepositives:
+  - Sandboxes and CI runners where unattended execution is expected; scope these out by workspace tier.
+level: high

@@ -6,14 +6,18 @@ expensive ``judge`` only on the hits, then NDJSON verdicts into the SIEM.
 """
 from __future__ import annotations
 
-from . import judge, prefilter
+from . import execution, judge, otel, prefilter
+from .execution import Config, detect
 from .judge import AnthropicJudge, Judge, MockJudge, Verdict, get_judge
 from .model import Item, Message
+from .otel import Event, normalise
 from .prefilter import Hit, scan
 
 __all__ = [
     "prefilter",
     "judge",
+    "otel",
+    "execution",
     "scan",
     "Hit",
     "Verdict",
@@ -23,4 +27,8 @@ __all__ = [
     "get_judge",
     "Message",
     "Item",
+    "Event",
+    "normalise",
+    "detect",
+    "Config",
 ]
